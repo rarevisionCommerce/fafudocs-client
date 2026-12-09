@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vault-bg: #070a0f;
+  --vault-surface: #0e131b;
+  --vault-surface-elevated: #141b26;
+  --vault-border: rgba(255, 255, 255, 0.08);
+  --vault-border-strong: rgba(52, 211, 153, 0.28);
+  --vault-accent: #10b981;
+  --vault-accent-bright: #34d399;
+  --vault-amber: #f59e0b;
+  --vault-text: #f1f5f9;
+  --vault-muted: #94a3b8;
+  color-scheme: dark;
+}
+
+* {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--vault-bg);
+  color: var(--vault-text);
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  scrollbar-width: thin;
+}
+
+/* Vault glass surface */
+.vault-card {
+  background: linear-gradient(180deg, rgba(20, 27, 38, 0.92) 0%, rgba(12, 17, 25, 0.96) 100%);
+  border: 1px solid var(--vault-border);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.vault-card-accent {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.1) 0%, rgba(14, 19, 27, 0.96) 45%, rgba(245, 158, 11, 0.06) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(52, 211, 153, 0.15);
+}
+
+/* Responsive table wrapper with sticky headers */
+.vault-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(680px, 74dvh);
+  border-radius: 14px;
+  border: 1px solid var(--vault-border);
+  background: #0b0f16;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.vault-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.vault-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #121924;
+  color: #cbd5e1;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  white-space: nowrap;
+}
+
+.vault-table tbody td {
+  padding: 0.78rem 1rem;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  vertical-align: middle;
+}
+
+.vault-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.vault-table tbody tr:hover {
+  background-color: rgba(16, 185, 129, 0.055);
+}
+
+/* Native inputs inside dark filter panels */
+.vault-input {
+  width: 100%;
+  background: #090d14;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #f1f5f9;
+  padding: 0.52rem 0.78rem;
+  font-size: 0.875rem;
+  min-height: 40px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vault-input:focus-visible {
+  outline: none;
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.vault-input::placeholder {
+  color: #64748b;
+}
+
+/* Focus visible accessibility */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+.active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
