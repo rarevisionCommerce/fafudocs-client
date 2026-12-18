@@ -6,17 +6,16 @@ const useLogout = () => {
 
     const logout = async () => {
         setAuth({});
-        localStorage.clear()
+        localStorage.removeItem('userId');
         try {
-            await axios.post('auth/logout', {
+            await axios.post('auth/logout', {}, {
                 withCredentials: true
             });
         } catch (err) {
         }
-
-    }
+    };
 
     return logout;
-}
+};
 
-export default useLogout
+export default useLogout;

@@ -57,7 +57,7 @@ function LoginPage() {
   } = useForm();
 
   const login = (loginData) => {
-    return axios.post("/auth", loginData);
+    return axios.post("/auth", loginData, { withCredentials: true });
   };
 
   const { mutate: loginMutate, isLoading: loginLoading } = useMutation(login, {
@@ -83,7 +83,6 @@ function LoginPage() {
         toast.success("Unauthorized");
       }
       toast.success(text);
-      localStorage.setItem("userId", JSON.stringify(userId));
       setAuth({
         roles,
         accessToken,
