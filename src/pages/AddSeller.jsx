@@ -94,17 +94,24 @@ function AddSeller() {
             <Controller
                 name="userName"
                 control={control}
-                rules={{ required: "Username is required" }}
+                rules={{
+                  required: "Username is required",
+                  pattern: {
+                    value: /^[a-zA-Z0-9._-]{3,30}$/,
+                    message: "3-30 chars, no spaces; only letters, numbers, ., _, -",
+                  },
+                }}
                 render={({ field }) => (
                     <TextInput 
                         label="Username" 
-                        placeholder="Username" 
+                        placeholder="Username (no spaces)" 
                         required 
                         mt="md"
                         icon={<HiUser size="1rem" />}
                         error={errors.userName?.message}
                         disabled={!auth?.roles?.includes("Admin")}
                         {...field}
+                        onChange={(e) => field.onChange(e.target.value.replace(/\s+/g, ""))}
                          styles={{ 
                             label: { color: "#d1d5db" },
                             input: { backgroundColor: '#111827', color: 'white', borderColor: '#374151' }
@@ -116,17 +123,24 @@ function AddSeller() {
             <Controller
                 name="jabberId"
                 control={control}
-                rules={{ required: "Jabber ID is required" }}
+                rules={{
+                  required: "Jabber ID is required",
+                  pattern: {
+                    value: /^[a-zA-Z0-9._@-]{3,60}$/,
+                    message: "No spaces; only letters, numbers, @, ., _, -",
+                  },
+                }}
                 render={({ field }) => (
                     <TextInput 
                         label="Jabber ID" 
-                        placeholder="Jabber ID" 
+                        placeholder="Jabber ID (no spaces)" 
                         required 
                         mt="md"
                         icon={<MdEmail size="1rem" />}
                         error={errors.jabberId?.message}
                         disabled={!auth?.roles?.includes("Admin")}
                         {...field}
+                        onChange={(e) => field.onChange(e.target.value.replace(/\s+/g, ""))}
                         styles={{ 
                             label: { color: "#d1d5db" },
                             input: { backgroundColor: '#111827', color: 'white', borderColor: '#374151' }

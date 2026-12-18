@@ -2,7 +2,7 @@ import React,{useState} from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import PulseLoader from 'react-spinners/PulseLoader'
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
-import { Text, Modal, Button, Group } from "@mantine/core";
+import { Text, Modal, Button, Group, Switch } from "@mantine/core";
 import { useDisclosure } from '@mantine/hooks';
 import { toast } from "react-toastify";
 
@@ -71,6 +71,9 @@ function AccountsCategories() {
                   ProductCategory
                 </th>
                 <th className="border border-gray-700 py-3 px-3">
+                  Allow Images / DL
+                </th>
+                <th className="border border-gray-700 py-3 px-3">
                   Action
                 </th>
                 
@@ -104,6 +107,27 @@ function AccountsCategories() {
 
                       <td className="border border-gray-700 py-2 px-3 font-medium text-white">
                         { item.category }
+                      </td>
+                      <td className="border border-gray-700 py-2 px-3">
+                        <div className="flex justify-center">
+                          <Switch
+                            color="teal"
+                            size="sm"
+                            checked={Boolean(item.allowImages)}
+                            onChange={async (e) => {
+                              try {
+                                const res = await axios.patch(
+                                  `/categories/account/${encodeURIComponent(item.category)}`,
+                                  { allowImages: e.currentTarget.checked }
+                                );
+                                toast.success(res?.data?.message);
+                                queryClient.invalidateQueries(["accountsCategory"]);
+                              } catch (err) {
+                                toast.error("Failed to update category");
+                              }
+                            }}
+                          />
+                        </div>
                       </td>
                      <td className="border border-gray-700 py-3 px-3">
                          <Button

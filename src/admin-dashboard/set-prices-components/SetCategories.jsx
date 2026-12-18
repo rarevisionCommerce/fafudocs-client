@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import PulseLoader from 'react-spinners/PulseLoader'
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import useAuth from '../../hooks/useAuth'
-import { Select, TextInput, Button, Tabs } from '@mantine/core'
+import { Select, TextInput, Button, Tabs, Checkbox } from '@mantine/core'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { toast } from 'react-toastify'
@@ -142,6 +142,25 @@ function SetCategories() {
               )}
             </div>
           </div>
+
+          {watch("productType") === "account" && (
+            <div className="mt-4">
+              <Controller
+                name="allowImages"
+                control={control}
+                defaultValue={false}
+                render={({ field }) => (
+                  <Checkbox
+                    label="Allow DL / Image uploads for this account category"
+                    checked={Boolean(field.value)}
+                    onChange={(e) => field.onChange(e.currentTarget.checked)}
+                    color="teal"
+                    styles={{ label: { color: "#d1d5db" } }}
+                  />
+                )}
+              />
+            </div>
+          )}
         </form>
         {/* end of add base form */}
 

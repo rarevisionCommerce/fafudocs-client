@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "../api/axios";
 import { toast } from "react-toastify";
 import {
@@ -28,14 +28,32 @@ import FafuDocsLogo from "../components/FafuDocsLogo";
 
 function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [errMsg, setErrMsg] = useState("");
+
+  const { data: publicSettings } = useQuery(["public-settings"], () =>
+    axios.get("/admin-settings/public")
+  );
+  const requireReferral = publicSettings?.data?.requireReferral ?? true;
 
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm();
+    setValue,
+  } = useForm({
+    defaultValues: {
+      referralCode: searchParams.get("ref") || "",
+    },
+  });
+
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      setValue("referralCode", ref);
+    }
+  }, [searchParams, setValue]);
 
   // sign......................
   // signup function
@@ -154,10 +172,20 @@ function Register() {
                   <Stack spacing="md">
                     <TextInput
                       label="Username"
-                      placeholder="Choose a username"
+                      placeholder="Choose a username (no spaces)"
                       icon={<IconUser size="0.8rem" />}
                       size="md"
-                      {...register("userName", { required: "Username is required" })}
+                      {...register("userName", {
+                        required: "Username is required",
+                        pattern: {
+                          value: /^[a-zA-Z0-9._-]{3,30}$/,
+                          message:
+                            "3-30 chars, no spaces; only letters, numbers, ., _, -",
+                        },
+                      })}
+                      onInput={(e) => {
+                        e.target.value = e.target.value.replace(/\s+/g, "");
+                      }}
                       error={errors.userName?.message}
                       variant="filled"
                       styles={{ input: { backgroundColor: '#2C2E33', color: 'white' }, label: {color: '#C1C2C5'} }}
@@ -165,10 +193,20 @@ function Register() {
 
                     <TextInput
                       label="Email / Jabber ID"
-                      placeholder="Enter your contact info"
+                      placeholder="e.g. user@jabber.org (no spaces)"
                       icon={<IconMail size="0.8rem" />}
                       size="md"
-                      {...register("jabberId", { required: "JabberId is required" })}
+                      {...register("jabberId", {
+                        required: "JabberId is required",
+                        pattern: {
+                          value: /^[a-zA-Z0-9._@-]{3,60}$/,
+                          message:
+                            "No spaces; only letters, numbers, @, ., _, -",
+                        },
+                      })}
+                      onInput={(e) => {
+                        e.target.value = e.target.value.replace(/\s+/g, "");
+                      }}
                       error={errors.jabberId?.message}
                       variant="filled"
                       styles={{ input: { backgroundColor: '#2C2E33', color: 'white' }, label: {color: '#C1C2C5'} }}
@@ -184,6 +222,23 @@ function Register() {
                       variant="filled"
                       styles={{ input: { backgroundColor: '#2C2E33', color: 'white' }, innerInput: {color: 'white'}, label: {color: '#C1C2C5'} }}
                     />
+
+                    {requireReferral && (
+                      <TextInput
+                        label="Referral Code"
+                        placeholder="Enter invite / referral code"
+                        size="md"
+                        {...register("referralCode", {
+                          required: "A valid referral code is required",
+                        })}
+                        error={errors.referralCode?.message}
+                        variant="filled"
+                        styles={{
+                          input: { backgroundColor: "#2C2E33", color: "white" },
+                          label: { color: "#C1C2C5" },
+                        }}
+                      />
+                    )}
 
                     <Button 
                         fullWidth 

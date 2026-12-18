@@ -88,6 +88,7 @@ function BuyerDetails() {
   };
 
   const [message, setMessage] = useState("");
+  const [quotaInput, setQuotaInput] = useState("");
   // send message
   const sendMessage = (data) => {
     return axios.post(`/support/admin`, data);
@@ -192,6 +193,68 @@ function BuyerDetails() {
               >
                 {buyerData?.data?.status}
               </p>
+            </div>
+
+            <div className="flex flex-col bg-gray-900/60 border border-gray-700 rounded-md p-3 gap-2">
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Referral Code:</span>
+                <span className="font-mono text-emerald-400 font-semibold">
+                  {buyerData?.data?.referralCode || "Not assigned"}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Referrals Used / Quota:</span>
+                <span className="font-mono text-white">
+                  {buyerData?.data?.referralsUsed || 0} /{" "}
+                  {buyerData?.data?.referralQuota ?? 3}
+                </span>
+              </div>
+              {auth?.roles?.includes("Admin") && (
+                <div className="flex items-center gap-2 mt-1">
+                  <NumberInput
+                    size="xs"
+                    min={0}
+                    placeholder="New quota"
+                    value={
+                      quotaInput === ""
+                        ? buyerData?.data?.referralQuota ?? 3
+                        : Number(quotaInput)
+                    }
+                    onChange={(val) => setQuotaInput(val)}
+                    styles={{
+                      input: {
+                        backgroundColor: "#1f2937",
+                        color: "white",
+                        borderColor: "#374151",
+                      },
+                    }}
+                  />
+                  <Button
+                    size="xs"
+                    color="teal"
+                    onClick={async () => {
+                      const nextQuota =
+                        quotaInput === ""
+                          ? buyerData?.data?.referralQuota ?? 3
+                          : Number(quotaInput);
+                      try {
+                        const res = await axios.patch(
+                          `/users/referral-quota/${userId}`,
+                          { referralQuota: nextQuota }
+                        );
+                        toast.success(res?.data?.message || "Quota updated");
+                        refetch();
+                      } catch (err) {
+                        toast.error(
+                          err?.response?.data?.message || "Failed to update quota"
+                        );
+                      }
+                    }}
+                  >
+                    Save Quota
+                  </Button>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-center md:justify-start w-full">

@@ -14,6 +14,7 @@ import {
   Indicator,
   UnstyledButton,
   Box,
+  Button,
 } from "@mantine/core";
 import {
   IconNews,
@@ -33,6 +34,7 @@ import {
   IconHelpCircle,
   IconShieldLock,
   IconChevronRight,
+  IconLock,
 } from "@tabler/icons-react";
 import logo from "../../assets/graphics/fafudocs-logo.svg";
 import ProfileDropDown from "../../components/ProfileDropDown";
@@ -100,7 +102,7 @@ function MainLink({ icon, label, path, active, badge, onClick }) {
 const ROUTE_TITLES = {
   news: "Playbook & News",
   addfunds: "Add Funds",
-  ssn: "SSN / DOB",
+  ssn: "Accounts",
   cards: "Cards",
   accounts: "Accounts",
   voice: "Google Voice",
@@ -138,7 +140,7 @@ function Dashboard() {
   const totalItems = cartData?.cart?.length || 0;
 
   // Payment History (Balance)
-  const { data: paymentsData } = useQuery(
+  const { data: paymentsData, isLoading: loadingPayments } = useQuery(
     ["payments"],
     () => axiosPrivate.get(`/payments/payment-history/${auth?.userId}`),
     {
@@ -147,6 +149,26 @@ function Dashboard() {
       keepPreviousData: true,
     }
   );
+
+  // Marketplace & Platform Settings
+  const { data: settingsData } = useQuery(
+    ["marketplace-settings"],
+    () => axiosPrivate.get("/admin-settings/public"),
+    {
+      refetchOnWindowFocus: true,
+      keepPreviousData: true,
+    }
+  );
+  const marketplaceCategories = settingsData?.data?.marketplaceCategories || {
+    accounts: true,
+    cards: true,
+    gVoice: true,
+    mail: true,
+    dumps: true,
+    files: true,
+  };
+  const requireDepositToView = settingsData?.data?.requireDepositToView ?? true;
+  const userBalance = Number(paymentsData?.data?.balance || 0);
 
   // Unread Messages
   const { data: conversationData } = useQuery(
@@ -175,26 +197,43 @@ function Dashboard() {
     {
       title: "Marketplace",
       items: [
-        { label: "SSN / DOB", path: "ssn", icon: <IconIdBadge2 size={17} /> },
-        { label: "Cards", path: "cards", icon: <IconCreditCard size={17} /> },
         {
           label: "Accounts",
           path: "accounts",
+          settingKey: "accounts",
           icon: <IconUserCircle size={17} />,
+        },
+        {
+          label: "Cards",
+          path: "cards",
+          settingKey: "cards",
+          icon: <IconCreditCard size={17} />,
         },
         {
           label: "Google Voice",
           path: "voice",
+          settingKey: "gVoice",
           icon: <IconPhoneCall size={17} />,
         },
         {
           label: "TextNow / Mail",
           path: "text-now",
+          settingKey: "mail",
           icon: <IconMail size={17} />,
         },
-        { label: "Dumps", path: "dumps", icon: <IconDatabase size={17} /> },
-        { label: "Files", path: "files", icon: <IconFiles size={17} /> },
-      ],
+        {
+          label: "Dumps",
+          path: "dumps",
+          settingKey: "dumps",
+          icon: <IconDatabase size={17} />,
+        },
+        {
+          label: "Files",
+          path: "files",
+          settingKey: "files",
+          icon: <IconFiles size={17} />,
+        },
+      ].filter((item) => marketplaceCategories[item.settingKey] !== false),
     },
     {
       title: "Orders & Help",
@@ -436,7 +475,68 @@ function Dashboard() {
       }
     >
       <div className="max-w-[1440px] mx-auto pb-10">
-        <Outlet />
+        {(() => {
+          const routeSettingMap = {
+            accounts: "accounts",
+            cards: "cards",
+            voice: "gVoice",
+            "text-now": "mail",
+            dumps: "dumps",
+            files: "files",
+          };
+          const settingKey = routeSettingMap[currentSegment];
+          const isMarketplaceRoute = Boolean(settingKey);
+          const isDisabled = settingKey && marketplaceCategories[settingKey] === false;
+
+          if (isDisabled) {
+            return (
+              <div className="vault-card rounded-2xl p-10 text-center max-w-lg mx-auto mt-10 border border-white/10">
+                <IconLock size={36} className="text-slate-400 mx-auto mb-3" />
+                <h2 className="text-xl font-bold text-white mb-2">
+                  Section Currently Unavailable
+                </h2>
+                <p className="text-sm text-slate-400 mb-5">
+                  This marketplace category has been temporarily disabled by the administrator.
+                </p>
+                <Button component={Link} to="/dash/news" color="teal">
+                  Back to Playbook
+                </Button>
+              </div>
+            );
+          }
+
+          if (
+            isMarketplaceRoute &&
+            requireDepositToView &&
+            !loadingPayments &&
+            userBalance <= 0
+          ) {
+            return (
+              <div className="vault-card rounded-2xl p-10 text-center max-w-lg mx-auto mt-10 border border-amber-500/30">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-4">
+                  <IconLock size={24} />
+                </div>
+                <h2 className="text-xl font-bold text-white mb-2">
+                  Deposit First to Browse Marketplace
+                </h2>
+                <p className="text-sm text-slate-400 mb-6 leading-relaxed">
+                  Your account balance is currently <strong className="text-white">$0.00</strong>.
+                  Please fund your wallet first to unlock and view marketplace inventory.
+                </p>
+                <Button
+                  component={Link}
+                  to="/dash/addfunds"
+                  color="teal"
+                  leftIcon={<IconCurrencyBitcoin size={18} />}
+                >
+                  Go to Add Funds
+                </Button>
+              </div>
+            );
+          }
+
+          return <Outlet />;
+        })()}
       </div>
     </AppShell>
   );

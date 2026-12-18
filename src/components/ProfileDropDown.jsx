@@ -1,19 +1,50 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, Group, Text, UnstyledButton } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
+import { Menu, Text, UnstyledButton } from "@mantine/core";
 import {
   IconLogout,
   IconUser,
   IconWallet,
   IconKey,
   IconChevronDown,
+  IconCopy,
+  IconCheck,
+  IconUsers,
 } from "@tabler/icons-react";
+import { toast } from "react-toastify";
 import useLogout from "../hooks/useLogout";
+import useAuth from "../hooks/useAuth";
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
 function ProfileDropDown({ userName, balance }) {
   const navigate = useNavigate();
   const logOut = useLogout();
+  const { auth } = useAuth();
+  const axiosPrivate = useAxiosPrivate();
   const [userMenuOpened, setUserMenuOpened] = useState(false);
+  const [copiedRef, setCopiedRef] = useState(false);
+
+  const { data: userAccountData } = useQuery(
+    [`buyer-profile-${auth?.userId}`],
+    () => axiosPrivate.get(`/users/account/${auth?.userId}`),
+    { enabled: !!auth?.userId }
+  );
+
+  const referralCode = userAccountData?.data?.referralCode;
+  const referralQuota = userAccountData?.data?.referralQuota ?? 3;
+  const referralsUsed = userAccountData?.data?.referralsUsed ?? 0;
+  const remainingReferrals = Math.max(0, referralQuota - referralsUsed);
+
+  const copyReferralLink = (e) => {
+    e.stopPropagation();
+    if (!referralCode) return;
+    const link = `${window.location.origin}/register?ref=${referralCode}`;
+    navigator.clipboard.writeText(link);
+    setCopiedRef(true);
+    toast.success("Referral link copied!");
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
 
   const signOut = async () => {
     await logOut();
@@ -85,6 +116,35 @@ function ProfileDropDown({ userName, balance }) {
         >
           Change Password
         </Menu.Item>
+
+        {referralCode && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>
+              Referral ({remainingReferrals}/{referralQuota} left)
+            </Menu.Label>
+            <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <IconUsers size={14} className="text-emerald-400 shrink-0" />
+                <span className="font-mono-code text-xs text-emerald-300 font-semibold truncate">
+                  {referralCode}
+                </span>
+              </div>
+            </div>
+            <Menu.Item
+              icon={
+                copiedRef ? (
+                  <IconCheck size="0.9rem" stroke={1.5} className="text-emerald-400" />
+                ) : (
+                  <IconCopy size="0.9rem" stroke={1.5} />
+                )
+              }
+              onClick={copyReferralLink}
+            >
+              {copiedRef ? "Copied Invite Link" : "Copy Referral Link"}
+            </Menu.Item>
+          </>
+        )}
 
         <Menu.Divider />
         <Menu.Label>Session</Menu.Label>

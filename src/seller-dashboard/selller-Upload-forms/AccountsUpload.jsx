@@ -60,7 +60,16 @@ function AccountsUpload() {
     watch,
   } = useForm()
 
-  const [sending, setSending] = useState(false)
+  const [sending, setSending] = useState(false);
+  const [imageFiles, setImageFiles] = useState([]);
+
+  const selectedCategoryName = watch("category");
+  const selectedCategoryObj = categoriesData?.data?.categories?.find(
+    (c) => c.category === selectedCategoryName
+  );
+  const allowImagesForCategory =
+    Boolean(selectedCategoryObj?.allowImages) ||
+    selectedCategoryName?.toLowerCase().includes("dl");
 
   const submitAccount = (data) => {
     setSending(true)
@@ -78,6 +87,12 @@ function AccountsUpload() {
     formData.append('state', data.state)
     formData.append('price', data.price)
     formData.append('description', data.description)
+    if (allowImagesForCategory && imageFiles?.length > 0) {
+      formData.append('hasDl', 'true')
+      imageFiles.forEach((img) => {
+        formData.append('images', img)
+      })
+    }
 
     axios
       .post('/accounts', formData)
@@ -86,6 +101,7 @@ function AccountsUpload() {
         reset()
         setSending(false)
         setSingleFile(null)
+        setImageFiles([])
       })
       .catch((error) => {
         console.error(error)
@@ -228,6 +244,24 @@ function AccountsUpload() {
                         }}
                     />
                 </Grid.Col>
+
+                {allowImagesForCategory && (
+                  <Grid.Col span={12} md={4}>
+                    <FileInput
+                      label={<span className="text-gray-200">Upload DL / Images (Optional)</span>}
+                      placeholder="Select images"
+                      accept="image/*"
+                      multiple
+                      value={imageFiles}
+                      onChange={(files) => setImageFiles(files || [])}
+                      styles={{
+                        label: { color: "#d1d5db" },
+                        input: { backgroundColor: "#111827", color: "white", borderColor: "#374151" },
+                        placeholder: { color: "#9ca3af" },
+                      }}
+                    />
+                  </Grid.Col>
+                )}
 
                 <Grid.Col span={12}>
                     <Textarea

@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import PulseLoader from "react-spinners/PulseLoader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
-import { Loader, Pagination, Checkbox } from "@mantine/core";
+import { Loader, Pagination, Checkbox, SegmentedControl, Badge } from "@mantine/core";
+import SSNDOB from "./SSNDOB";
 import filterOptions from "../filterOptions";
 import countryList from "react-select-country-list";
 import { CgShoppingCart } from "react-icons/cg";
@@ -38,6 +39,7 @@ function Accounts() {
 
   const countryOptions = useMemo(() => countryList().getData(), []);
 
+  const [accountSource, setAccountSource] = useState("ssn");
   //fetching accounts
   const [perPage, setPerPage] = useState(20);
   const [activePage, setPage] = useState(1);
@@ -150,8 +152,29 @@ function Accounts() {
       <PageHeader
         icon={<IconUserCircle size={22} />}
         title="Accounts Marketplace"
-        subtitle="Browse verified accounts filtered by category, state, country, and seller."
+        subtitle="Browse SSN/DOB bases and verified file accounts under one roof."
+        right={
+          <SegmentedControl
+            size="sm"
+            color="teal"
+            value={accountSource}
+            onChange={setAccountSource}
+            data={[
+              { label: "SSN / DOB (Bases)", value: "ssn" },
+              { label: "File Accounts", value: "account" },
+            ]}
+            styles={{
+              root: { backgroundColor: "#0e131b", border: "1px solid rgba(255,255,255,0.08)" },
+              label: { color: "#cbd5e1" },
+            }}
+          />
+        }
       />
+
+      {accountSource === "ssn" ? (
+        <SSNDOB />
+      ) : (
+        <>
 
       <FilterPanel total={accountsData?.data?.count || 0} onReset={resetFilters}>
         <form className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
@@ -289,7 +312,16 @@ function Accounts() {
                         onChange={() => toggleRow(account?._id)}
                       />
                     </td>
-                    <td className="font-medium text-white">{account?.category}</td>
+                    <td className="font-medium text-white">
+                      <div className="flex items-center gap-2">
+                        <span>{account?.category}</span>
+                        {(account?.hasDl || account?.images?.length > 0) && (
+                          <Badge size="xs" color="teal" variant="light">
+                            With DL / Img
+                          </Badge>
+                        )}
+                      </div>
+                    </td>
                     <td className="max-w-xs">{account?.description}</td>
                     <td>{account?.state}</td>
                     <td>{account?.country}</td>
@@ -321,6 +353,8 @@ function Accounts() {
         onClear={clearSelection}
         loading={isBulkAdding}
       />
+        </>
+      )}
     </div>
   );
 }

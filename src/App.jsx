@@ -2,7 +2,7 @@ import { useState } from 'react'
 import 'react-toastify/dist/ReactToastify.css'
 import { ToastContainer } from 'react-toastify'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import 'animate.css'
 import LoginPage from './pages/LoginPage'
 import Dashboard from './pages/dashboard/Dashboard'
@@ -105,7 +105,7 @@ function App() {
                 <Route path="addfunds" element={<AddFunds />} />
                 <Route path="2fa" element={<TwoFaAuthPage />} />
                 <Route path="news" element={<News />} />
-                <Route path="ssn" element={<SSNDOB />} />
+                <Route path="ssn" element={<Navigate to="/dash/accounts" replace />} />
                 <Route path="accounts" element={<Accounts />} />
                 <Route path="text-now" element={<TextNow />} />
 

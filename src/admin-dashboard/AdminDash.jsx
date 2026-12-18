@@ -4,7 +4,7 @@ import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { toast } from "react-toastify";
 import PulseLoader from "react-spinners/PulseLoader";
 import useAuth from "../hooks/useAuth";
-import { Skeleton } from "@mantine/core";
+import { Skeleton, Switch, NumberInput, Button } from "@mantine/core";
 import { Link } from "react-router-dom";
 import {
   LineChart,
@@ -39,6 +39,23 @@ function Dash() {
       keepPreviousData: true,
     }
   );
+
+  const { data: adminSettingsData } = useQuery(
+    ["admin-settings"],
+    () => axios.get("/admin-settings"),
+    { refetchOnWindowFocus: true }
+  );
+
+  const updateSettings = async (patch) => {
+    try {
+      await axios.post("/admin-settings", patch);
+      queryClient.invalidateQueries(["admin-settings"]);
+      queryClient.invalidateQueries(["marketplace-settings"]);
+      toast.success("Platform settings updated");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to update settings");
+    }
+  };
 
   // fetching Dash Overview data
   const getDashboardData = async () => {
@@ -232,6 +249,140 @@ function Dash() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Marketplace Controls & Platform Rules */}
+      <div className="bg-gray-800 rounded-xl border border-gray-700 p-5 mb-8 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4 pb-3 border-b border-gray-700">
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              Marketplace Controls &amp; Platform Rules
+            </h2>
+            <p className="text-xs text-gray-400">
+              Toggle active marketplace sections, deposit gate, and referral-only registration.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Active Marketplace Sections */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+              Active Marketplace Categories
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {[
+                { key: "accounts", label: "Accounts" },
+                { key: "cards", label: "Cards" },
+                { key: "gVoice", label: "Google Voice" },
+                { key: "mail", label: "TextNow / Mail" },
+                { key: "dumps", label: "Dumps" },
+                { key: "files", label: "Files" },
+              ].map((cat) => {
+                const isActive =
+                  adminSettingsData?.data?.marketplaceCategories?.[cat.key] ?? true;
+                return (
+                  <div
+                    key={cat.key}
+                    className="flex items-center justify-between bg-gray-900/70 border border-gray-700 rounded-lg px-3 py-2.5"
+                  >
+                    <span className="text-sm text-gray-200">{cat.label}</span>
+                    <Switch
+                      color="teal"
+                      size="sm"
+                      checked={isActive}
+                      onChange={(e) =>
+                        updateSettings({
+                          marketplaceCategories: {
+                            [cat.key]: e.currentTarget.checked,
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Deposit Gate & Referral Rules */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+              Access &amp; Referral Rules
+            </h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between bg-gray-900/70 border border-gray-700 rounded-lg px-3 py-2.5">
+                <div>
+                  <div className="text-sm text-gray-200">Deposit First Gate</div>
+                  <div className="text-xs text-gray-400">
+                    Hide marketplace listings until buyer has balance &gt; $0
+                  </div>
+                </div>
+                <Switch
+                  color="teal"
+                  checked={adminSettingsData?.data?.requireDepositToView ?? true}
+                  onChange={(e) =>
+                    updateSettings({
+                      requireDepositToView: e.currentTarget.checked,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-900/70 border border-gray-700 rounded-lg px-3 py-2.5">
+                <div>
+                  <div className="text-sm text-gray-200">
+                    Referral-Only Registration
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    Disable direct buyer signup; require a valid referral code
+                  </div>
+                </div>
+                <Switch
+                  color="teal"
+                  checked={adminSettingsData?.data?.requireReferral ?? true}
+                  onChange={(e) =>
+                    updateSettings({
+                      requireReferral: e.currentTarget.checked,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 bg-gray-900/70 border border-gray-700 rounded-lg px-3 py-2.5">
+                <div>
+                  <div className="text-sm text-gray-200">
+                    Default Referrals Per Buyer
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    Number of invites granted to each new buyer
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <NumberInput
+                    min={0}
+                    max={100}
+                    size="xs"
+                    w={75}
+                    value={adminSettingsData?.data?.defaultReferralQuota ?? 3}
+                    onChange={(val) => {
+                      if (typeof val === "number") {
+                        updateSettings({ defaultReferralQuota: val });
+                      }
+                    }}
+                    styles={{
+                      input: {
+                        backgroundColor: "#111827",
+                        color: "white",
+                        borderColor: "#374151",
+                      },
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* All Product Categories Breakdown */}

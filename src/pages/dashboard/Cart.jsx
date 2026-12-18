@@ -66,12 +66,15 @@ function Cart() {
   const { isLoading: loadingCart, data: cartData } = useShoppingCart();
   const totalItems = cartData?.cart?.length || 0;
 
-  let totalPrice =
+  const toCents = (val) => Math.round((Number(val) || 0) * 100);
+  const fromCents = (cents) => Number((cents / 100).toFixed(2));
+
+  const totalPriceCents =
     cartData?.cart?.reduce(
-      (accumulator, currentValue) =>
-        accumulator + parseFloat(currentValue.price),
+      (accumulator, currentValue) => accumulator + toCents(currentValue.price),
       0
     ) || 0;
+  const totalPrice = fromCents(totalPriceCents);
 
   const groupedCart = useMemo(() => {
     const groups = {};
@@ -82,13 +85,16 @@ function Cart() {
           category: cat,
           label: productMap[cat] || cat,
           items: [],
-          totalPrice: 0,
+          totalCents: 0,
         };
       }
       groups[cat].items.push(item);
-      groups[cat].totalPrice += parseFloat(item?.price || 0);
+      groups[cat].totalCents += toCents(item?.price);
     });
-    return Object.values(groups);
+    return Object.values(groups).map((g) => ({
+      ...g,
+      totalPrice: fromCents(g.totalCents),
+    }));
   }, [cartData?.cart]);
 
   const toggleCategoryExpand = (cat) => {

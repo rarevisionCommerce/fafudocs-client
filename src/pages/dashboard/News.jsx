@@ -1,5 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import useAuth from "../../hooks/useAuth";
+import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import {
   IconBook2,
   IconLogin,
@@ -9,10 +12,37 @@ import {
   IconChecklist,
   IconArrowRight,
   IconSparkles,
+  IconCopy,
+  IconCheck,
+  IconUsers,
 } from "@tabler/icons-react";
 import { PageHeader } from "../../components/dashboard/DashboardUI";
 
 function News() {
+  const { auth } = useAuth();
+  const axiosPrivate = useAxiosPrivate();
+  const [copiedRef, setCopiedRef] = useState(false);
+
+  const { data: userAccountData } = useQuery(
+    [`buyer-profile-${auth?.userId}`],
+    () => axiosPrivate.get(`/users/account/${auth?.userId}`),
+    { enabled: !!auth?.userId }
+  );
+
+  const referralCode = userAccountData?.data?.referralCode;
+  const referralQuota = userAccountData?.data?.referralQuota ?? 3;
+  const referralsUsed = userAccountData?.data?.referralsUsed ?? 0;
+  const remainingReferrals = Math.max(0, referralQuota - referralsUsed);
+  const referralLink = referralCode
+    ? `${window.location.origin}/register?ref=${referralCode}`
+    : "";
+
+  const copyReferral = () => {
+    if (!referralLink) return;
+    navigator.clipboard.writeText(referralLink);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
   const options = [
     {
       badge: "Recommended",
@@ -47,35 +77,16 @@ function News() {
       ],
     },
     {
-      badge: "Email OTP",
-      highlight: false,
-      icon: <IconMail size={20} />,
-      title: "Option 2: Email Verification Code",
-      steps: [
-        <>
-          Go to <span className="text-white font-semibold font-mono-code">mail.tm</span> website.
-        </>,
-        <>
-          Click on <span className="text-white font-semibold">Profile</span> in the top-right corner and log in.
-        </>,
-        <>
-          Enter the <span className="text-white font-semibold">Email</span> and{" "}
-          <span className="text-white font-semibold">Email Pass</span> to sign in.
-        </>,
-        "Retrieve the verification code and proceed.",
-      ],
-    },
-    {
       badge: "Recovery",
       highlight: false,
       icon: <IconKey size={20} />,
-      title: "Option 3: Login Using Backup Code",
+      title: "Option 2: Login Using Backup Code",
       steps: [
         <>
           Click <span className="text-white font-semibold">"Help me access my account"</span> instead of "Send Code".
         </>,
         <>
-          Select <span className="text-white font-semibold">"Backup Code & Challenge Questions"</span> and click{" "}
+          Select <span className="text-white font-semibold">"Backup Code"</span> and click{" "}
           <span className="text-white font-semibold">"Enter Code"</span>.
         </>,
         <>
@@ -95,14 +106,58 @@ function News() {
         subtitle="Follow these steps carefully to access and secure your FAFUDOCS matched fullz."
         right={
           <Link
-            to="/dash/ssn"
+            to="/dash/accounts"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors"
           >
-            Browse SSN / DOB
+            Browse Accounts
             <IconArrowRight size={15} />
           </Link>
         }
       />
+
+      {/* Referral Invite Card */}
+      {referralCode && (
+        <div className="vault-card rounded-2xl p-5 border border-emerald-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+              <IconUsers size={20} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-display text-base font-bold text-white">
+                  Your Referral Code:{" "}
+                  <span className="font-mono-code text-emerald-400">
+                    {referralCode}
+                  </span>
+                </h3>
+                <span className="text-xs font-mono-code px-2 py-0.5 rounded bg-white/[0.06] text-slate-300">
+                  {remainingReferrals} / {referralQuota} invites left
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Registration is invite-only. Share your link below with trusted buyers.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={copyReferral}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white shrink-0 transition-colors"
+          >
+            {copiedRef ? (
+              <>
+                <IconCheck size={15} className="text-emerald-400" />
+                Copied Invite Link
+              </>
+            ) : (
+              <>
+                <IconCopy size={15} />
+                Copy Invite Link
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Step 1 Banner */}
       <div className="vault-card-accent rounded-2xl p-6">
